@@ -35,7 +35,8 @@
 #define TAG "hwc-r800"
 #include <stdarg.h>
 #include <stdio.h>
-/* Log to logcat AND the kernel log (bring-up: kmsg survives into Tizen's last_kmsg). */
+/* Log to logcat. Errors also go to the kernel log so a hang still leaves a
+ * record; routine presents stay out of kmsg and /oem/r800dev/hwc.log. */
 static void hlog(int prio, const char *fmt, ...)
 {
 	static int kfd = -2;
@@ -45,20 +46,14 @@ static void hlog(int prio, const char *fmt, ...)
 	vsnprintf(buf, sizeof(buf), fmt, ap);
 	va_end(ap);
 	__android_log_write(prio, TAG, buf);
+	if (prio < ANDROID_LOG_ERROR)
+		return;
 	if (kfd == -2)
 		kfd = open("/dev/kmsg", O_WRONLY | O_CLOEXEC);
 	if (kfd >= 0)
 		dprintf(kfd, "<3>hwc-r800: %s\n", buf);
-	{
-		static int ffd = -2;
-		if (ffd == -2)
-			ffd = open("/oem/r800dev/hwc.log",
-				   O_WRONLY | O_CREAT | O_APPEND, 0644);
-		if (ffd >= 0)
-			dprintf(ffd, "%s\n", buf);
-	}
 }
-#define LOGI(...) hlog(ANDROID_LOG_ERROR, __VA_ARGS__)  /* bring-up: surface in '*:W' capture */
+#define LOGI(...) hlog(ANDROID_LOG_INFO, __VA_ARGS__)
 #define LOGW(...) hlog(ANDROID_LOG_WARN, __VA_ARGS__)
 #define LOGE(...) hlog(ANDROID_LOG_ERROR, __VA_ARGS__)
 

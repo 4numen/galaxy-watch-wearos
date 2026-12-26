@@ -142,6 +142,8 @@ if [ -f /data/r800dev/android/BOOT_ANDROID ]; then
 	# rebuilding vendor.img.
 	HW=/data/r800dev/hwc/hwcomposer.r800.so
 	[ -f $HW ] && mount --bind $HW /newroot/vendor/lib/hw/hwcomposer.r800.so && log "android: hwcomposer from p17"
+	LH=/data/r800dev/hwc/lights.r800.so
+	[ -f $LH ] && mount --bind $LH /newroot/vendor/lib/hw/lights.r800.so && log "android: lights HAL from p17"
 	# Same for the sensors HAL (hwc/sensors_r800.c) while it is being developed.
 	SH=/data/r800dev/hwc/sensors.r800.so
 	[ -f $SH ] && mount --bind $SH /newroot/vendor/lib/hw/sensors.r800.so && log "android: sensors HAL from p17"

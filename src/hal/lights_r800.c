@@ -68,7 +68,8 @@ static int set_light_backlight(struct light_device_t *dev, struct light_state_t 
 		ret = write_int(BACKLIGHT, br);
 		if (!ret)
 			g_last = br;
-		LOGI("backlight %d (ret %d)", br, ret);
+		if (ret)
+			LOGE("backlight %d (ret %d)", br, ret);
 	}
 	pthread_mutex_unlock(&g_lock);
 	return ret;

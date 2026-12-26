@@ -66,6 +66,11 @@ for r in /sys/class/rfkill/rfkill*; do
     $B chown 1002:1002 $r/state; $B chmod 660 $r/state
 done
 [ -e /dev/ttySAC5 ] && { $B chown 1002:1002 /dev/ttySAC5; $B chmod 660 /dev/ttySAC5; }
+# Bluetooth crash workaround (issue #12): on this v1.0 kernel the controller
+# stops answering HCI sniff-mode commands and the stack restarts. One field
+# watch stayed crash-free with the Exynos SICD idle state off. Leave Bluetooth
+# LPM and SLEEP alone. Undo: delete this write and reboot.
+[ -e /sys/power/cpupm/sicd ] && echo 0 > /sys/power/cpupm/sicd
 # This watch's own Bluetooth address, from the factory CSA partition (p1,
 # bluetooth/.bd_addr: NAP, UAP, LAP in hex on three lines). Set every boot,
 # before the Bluetooth stack starts; the HAL otherwise invents a random one,
@@ -211,6 +216,20 @@ if [ -c /dev/bbd_patch ] && [ -x /oem/r800dev/tzchroot.sh ]; then
             $B dmesg | $B grep -q "Normal Booting OK" && break
             $B sleep 1
         done
+        # factory calibration (gyro bias, barometer offset, HRM EOL data), as Tizen's
+        # sensord does at startup: writing 1 to set_cal_data makes the SSP driver read
+        # /csa/sensor/* and send it to the hub (it keeps a copy and resends it after a
+        # hub reset). The driver opens those files from the writer's root, and neither
+        # Android nor the /mnt/tz chroot has /csa, so write from a throwaway root that
+        # has CSA (p1, read-only) and /sys.
+        CR=/dev/.calroot
+        $B mkdir -p $CR/csa $CR/sys $CR/bin &&
+        $B mount -t ext4 -o ro /dev/block/mmcblk0p1 $CR/csa &&
+        $B mount --bind /sys $CR/sys &&
+        $B cp $B $CR/bin/busybox &&
+        $B chroot $CR /bin/busybox sh -c "echo 1 > /sys/class/sensors/ssp_sensor/set_cal_data" &&
+        k "sensors: factory calibration sent to the hub"
+        $B umount $CR/sys 2> /dev/null; $B umount $CR/csa 2> /dev/null; $B rm -rf $CR
         CTX=/dev/r800_context
         [ -p $CTX ] || $B mkfifo $CTX
         $B chmod 666 $CTX
@@ -351,11 +370,20 @@ fi
     for e in /sys/class/input/event*; do
         case "$($B cat $e/device/name 2>/dev/null)" in
         gpio_keys) KTOP=/dev/input/${e##*/} ;;
-        # tizen_detent: a bezel turn in ambient wakes the screen (not grabbed,
-        # so Android still gets the rotation)
+        # tizen_detent: r800keys grabs the bezel and turns face/tile clicks into
+        # swipes; in apps it re-sends REL_WHEEL on r800_rotary.
         s2mpw02-power-keys|sec_touchscreen|tizen_detent) KOTHER="$KOTHER /dev/input/${e##*/}" ;;
         esac
     done
+    # r800_rotary needs an IDC or InputReader ignores the virtual device.
+    RID=/data/system/devices/idc/r800_rotary.idc
+    if [ -f /oem/r800dev/idc/r800_rotary.idc ]; then
+        $B mkdir -p ${RID%/*}
+        $B cp /oem/r800dev/idc/r800_rotary.idc $RID
+        chown -R system:system /data/system/devices
+        chmod 644 $RID
+        /system/bin/restorecon $RID
+    fi
     [ -n "$KTOP" ] && /oem/r800dev/bin/r800keys $KTOP $KOTHER > /dev/null 2>&1 &
     # Vibrator: the kernel's ztm620_motor exposes timed_output/vibrator/enable;
     # the vibrator HAL (vibrator.default.so) writes it as user system.
@@ -419,8 +447,8 @@ fi
       #   screen sleeps after 15 s (the composer turns the panel off with DCS
       #   "display off" and back on, see hwcomposer_r800.c) and stay-on-while-
       #   plugged is off (old images stored "stay on" here);
-      #   ambient on by default, once per /data lifetime (then it is the
-      #   user's setting; the HLPM echo above is the panel side of it);
+      #   ambient left at the Wear OS default, once per /data lifetime (then
+      #   it is the user's setting; the HLPM echo above is the panel side of it);
       #   the two RROs: WCS's system complication map (1 = battery, 4 = steps,
       #   16 = day/date, ...) comes up disabled here and without it the system
       #   UI can't push battery/steps updates, faces refresh only every ~15+ min;
@@ -429,8 +457,6 @@ fi
       if [ ! -f /data/r800-prefs ]; then
           /system/bin/cmd overlay enable com.google.android.wearable.app.overlay.sysui.default
           /system/bin/cmd overlay enable com.r800.overlay.pinner
-          /system/bin/settings put global ambient_enabled 1
-          /system/bin/settings put secure ambient_enabled 1
           /system/bin/settings put global stay_on_while_plugged_in 0
           /system/bin/settings put system screen_off_timeout 15000
           touch /data/r800-prefs
@@ -490,11 +516,20 @@ fi
           done
           k "touchscreen IDC installed (touch.wake=1), $E reopened"
       fi
-      # Deep doze would stop telnet answering and Wi-Fi being serviced, and it
-      # has not been verified to persist across reboots, so this one stays on
-      # the every-boot path. Fold it into the marker block once that is
-      # checked (dumpsys deviceidle after a reboot).
-      /system/bin/dumpsys deviceidle disable
+      # Developer mode keeps deep doze off so the telnet shell and forced
+      # Wi-Fi stay reachable. User watches run Wear OS idle as shipped.
+      if dev; then
+          /system/bin/dumpsys deviceidle disable
+      else
+          /system/bin/dumpsys deviceidle enable
+          k "user mode: device idle enabled"
+      fi
+      # Keep the phone link from being shut down on user-absent idle, and
+      # re-apply the SICD write after Android is up. Undo: settings delete
+      # the idle flag, restore SICD with echo 1, reboot.
+      /system/bin/settings put global user_absent_radios_off_for_small_battery_enabled 0
+      [ -e /sys/power/cpupm/sicd ] && echo 0 > /sys/power/cpupm/sicd
+      k "bluetooth: idle radios kept on, sicd=$($B cat /sys/power/cpupm/sicd 2>/dev/null)"
       # Input/power diagnostics only on demand: touch /oem/r800dev/android/DIAG.
       [ -f /oem/r800dev/android/DIAG ] && \
           { /system/bin/dumpsys input; /system/bin/dumpsys power; } > /oem/r800dev/diag-input.txt 2>&1
