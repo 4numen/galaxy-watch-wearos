@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dial_outer">#FF0A2242</color>
+    <color name="dial_inner">#FF123863</color>
+    <color name="panel">#FF071A31</color>
+    <color name="lume">#FFFFFFFF</color>
+    <color name="silver">#FFE6ECF2</color>
+</resources>

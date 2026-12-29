@@ -100,8 +100,10 @@ tools are in `src/`. Google's and Samsung's images go in `images/`, which git
 ignores.
 
 1. Kernel: apply `src/kernel/r800-wearos.patch` to the AOSP Exynos 9110 4.19
-   kernel and build it with `src/kernel/r800.config`. Pack it with
+   kernel, then apply the follow-up patches in `src/kernel/patches/` in filename
+   order. Build it with `src/kernel/r800.config`. Pack it with
    `build/mkboot.sh` and `src/dt/r800.dts`.
+   The Pilot Blue watch face sources are in `watchface/`.
 2. Payload: run `build/mkpayload-release.sh`.
 3. Package: run `build/mkrelease.sh`. It needs Samsung's combination firmware
    `COMBINATION-FT40_R800XXU1ARI2`.
@@ -110,7 +112,7 @@ ignores.
 
 - The code in this repository is under the MIT license in `LICENSE`, with these
   exceptions:
-  - `src/kernel/r800-wearos.patch` is under GPL-2.0, like the kernel.
+  - `src/kernel/r800-wearos.patch` and `src/kernel/patches/` are under GPL-2.0, like the kernel.
   - `src/hal/include` holds Android headers under Apache-2.0.
   - `src/vendor/audio/audio_policy_volumes.xml` and
     `src/vendor/audio/default_volume_tables.xml` are from AOSP under Apache-2.0.

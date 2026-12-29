@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pilot Blue</string>
+    <string name="watch_face_name">Pilot Blue Instrument</string>
+    <string name="slot_heart_rate" translatable="false">Heart rate</string>
+    <string name="slot_steps" translatable="false">Steps</string>
+    <string name="slot_weather" translatable="false">Weather</string>
+    <string name="slot_battery" translatable="false">Battery</string>
+    <string name="hr_measure_title">Heart rate</string>
+    <string name="hr_measure_unit">bpm</string>
+    <string name="hr_measure_checking">Checking sensor</string>
+    <string name="hr_measure_ready">Sensor ready</string>
+    <string name="hr_measure_acquiring">Acquiring signal</string>
+    <string name="hr_measure_hold">Hold still</string>
+    <string name="hr_measure_reading">Stabilizing</string>
+    <string name="hr_measure_progress">%1$d of %2$d stable samples</string>
+    <string name="hr_measure_saved">Reading saved</string>
+    <string name="hr_measure_off_body">Watch is off wrist</string>
+    <string name="hr_measure_no_contact">No skin contact</string>
+    <string name="hr_measure_unreliable">Unreliable signal</string>
+    <string name="hr_measure_low_accuracy">Low signal accuracy</string>
+    <string name="hr_measure_unstable">Reading stayed unstable</string>
+    <string name="hr_measure_none">No reading from the sensor</string>
+    <string name="hr_measure_unavailable">Heart-rate sensor unavailable</string>
+    <string name="hr_measure_unsupported">This watch cannot measure heart rate</string>
+    <string name="hr_measure_permission">Allow body sensors to take a reading</string>
+    <string name="hr_measure_tap_retry">Tap to measure again</string>
+    <string name="hr_measure_elapsed">%1$d s</string>
+    <string name="hr_measure_fallback">Using the watch heart-rate sensor</string>
+</resources>

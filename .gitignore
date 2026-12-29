@@ -5,3 +5,6 @@
 *.tar
 *.tar.md5
 *.zip
+/b1-calculator/
+__pycache__/
+*.pyc

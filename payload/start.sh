@@ -275,12 +275,12 @@ if [ -f /data/r800dev/android/BOOT_ANDROID ]; then
 	# fence workaround; the real fault was the layer-offset fence leak fixed then. Off since
 	# 2026-11-19: p90 frame 50 -> 28 ms, p99 87 -> 45 ms in an A/B, no glitches in use.
 	# ART memory for ~700 MB RAM (the image ships phone values: 32m start heap,
-	# up to 32m kept free per app). These are Android Go's low-RAM numbers;
-	# ~25 app processes each hold less idle heap. Later lines win for non-ro
-	# props, and build.prop does not set these.
+	# up to 32m kept free per app). 4m/2m keeps about 26 MB less Dalvik heap
+	# across the running apps, with no change in frame times. Later lines win
+	# for non-ro props, and build.prop does not set these.
 	# madvise sizes: ART reads ahead up to 100 MB of each app's vdex/odex at
 	# start, which here only pushes out pages in use; 0 = no readahead.
-	for P in heapstartsize=8m heapminfree=512k heapmaxfree=8m \
+	for P in heapstartsize=4m heapminfree=512k heapmaxfree=2m \
 		madvise.vdexfile.size=0 madvise.odexfile.size=0; do
 		echo "dalvik.vm.$P" >> $PD/prop.default
 	done

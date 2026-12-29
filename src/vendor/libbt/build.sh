@@ -14,6 +14,31 @@ for f in hci/include/bt_vendor_lib.h hci/include/bt_hci_bdroid.h hci/include/use
 done
 touch shim/bdroid_buildcfg.h
 bash $W/src/gen-buildcfg.sh vnd_r800.txt shim/vnd_buildcfg.h
+# UART open asserts BT_WAKE before LPM creates the proc timer. The stock
+# helper still calls timer_settime on timer id 0 and the HAL crashes.
+python3 - <<'PY'
+from pathlib import Path
+p = Path("work/src/src/upio.c")
+text = p.read_text()
+old = """void upio_start_stop_timer(int action) {
+    struct itimerspec ts;
+
+    if (action == UPIO_ASSERT) {
+"""
+new = """void upio_start_stop_timer(int action) {
+    struct itimerspec ts;
+
+    /* Wake is asserted before LPM mode creates this timer. */
+    if (lpm_proc_cb.timer_created != TRUE)
+        return;
+
+    if (action == UPIO_ASSERT) {
+"""
+if "timer_created != TRUE" not in text:
+    if old not in text:
+        raise SystemExit("upio.c timer helper changed; refusing to build an unpatched library")
+    p.write_text(text.replace(old, new, 1))
+PY
 CC=$(ls $NDK/toolchains/llvm/prebuilt/*/bin/armv7a-linux-androideabi28-clang* | head -1)
 "$CC" -shared -fPIC -O2 -Wall -Wno-switch -Wno-unused-function -Wno-unused-parameter \
     -Wno-unused-variable -Wno-unused-but-set-variable \

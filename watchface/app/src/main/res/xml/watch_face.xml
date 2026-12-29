@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Complication slots for the Classic Blue Pilot instrument face.
+     The face draws its own icon-only badges; slots exist so Wear OS can bind
+     heart rate, steps, weather, and battery data sources. -->
+<XmlWatchFace xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ComplicationSlot
+        app:slotId="10"
+        app:name="@string/slot_heart_rate"
+        app:screenReaderName="@string/slot_heart_rate"
+        app:boundsType="ROUND_RECT"
+        app:supportedTypes="SHORT_TEXT|RANGED_VALUE|LONG_TEXT"
+        app:primaryDataSource="com.google.android.apps.fitness/com.google.android.wearable.fitness.complications.MetricProviderService"
+        app:primaryDataSourceDefaultType="SHORT_TEXT"
+        app:systemDataSourceFallback="NO_DATA_SOURCE"
+        app:systemDataSourceFallbackDefaultType="SHORT_TEXT">
+        <!-- Data-only slot. The visible heart-rate badge is tapped through the watch-face listener. -->
+        <ComplicationSlotBounds
+            app:left="0.010"
+            app:top="0.010"
+            app:right="0.040"
+            app:bottom="0.040" />
+    </ComplicationSlot>
+
+    <ComplicationSlot
+        app:slotId="20"
+        app:name="@string/slot_steps"
+        app:screenReaderName="@string/slot_steps"
+        app:boundsType="ROUND_RECT"
+        app:supportedTypes="SHORT_TEXT|RANGED_VALUE|LONG_TEXT"
+        app:primaryDataSource="com.google.android.apps.fitness/com.google.android.wearable.fitness.complications.GoalProviderStepCountService"
+        app:primaryDataSourceDefaultType="SHORT_TEXT"
+        app:systemDataSourceFallback="DATA_SOURCE_STEP_COUNT"
+        app:systemDataSourceFallbackDefaultType="SHORT_TEXT">
+        <!-- Data-only slot. The visible steps badge is tapped through the watch-face listener. -->
+        <ComplicationSlotBounds
+            app:left="0.010"
+            app:top="0.960"
+            app:right="0.040"
+            app:bottom="0.990" />
+    </ComplicationSlot>
+
+    <ComplicationSlot
+        app:slotId="30"
+        app:name="@string/slot_weather"
+        app:screenReaderName="@string/slot_weather"
+        app:boundsType="ROUND_RECT"
+        app:supportedTypes="LONG_TEXT|SHORT_TEXT|RANGED_VALUE"
+        app:primaryDataSource="com.google.android.wearable.weather/com.google.android.wearable.weather.complications.WeatherProviderService"
+        app:primaryDataSourceDefaultType="LONG_TEXT"
+        app:systemDataSourceFallback="NO_DATA_SOURCE"
+        app:systemDataSourceFallbackDefaultType="LONG_TEXT">
+        <ComplicationSlotBounds
+            app:left="0.140"
+            app:top="0.555"
+            app:right="0.860"
+            app:bottom="0.820" />
+    </ComplicationSlot>
+
+    <ComplicationSlot
+        app:slotId="40"
+        app:name="@string/slot_battery"
+        app:screenReaderName="@string/slot_battery"
+        app:boundsType="ROUND_RECT"
+        app:supportedTypes="RANGED_VALUE|SHORT_TEXT|LONG_TEXT"
+        app:systemDataSourceFallback="DATA_SOURCE_WATCH_BATTERY"
+        app:systemDataSourceFallbackDefaultType="RANGED_VALUE">
+        <ComplicationSlotBounds
+            app:left="0.390"
+            app:top="0.760"
+            app:right="0.610"
+            app:bottom="0.970" />
+    </ComplicationSlot>
+</XmlWatchFace>
