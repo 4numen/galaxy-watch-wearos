@@ -23,6 +23,9 @@ It works only on the SM-R800. It was developed and tested on one watch.
 
 Deep sleep partially works.
 
+The fixes on `battery/low-risk-fixes`, and the results recorded for them, are
+in [CHANGES.md](CHANGES.md).
+
 ## Buttons
 
 | Button | Press | Double press | Hold |
